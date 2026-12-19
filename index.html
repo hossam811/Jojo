@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jaidaa & Hossam</title>
+  <style>
+    :root {
+      --bg-1: #160b1d;
+      --bg-2: #2d1233;
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --card-border: rgba(255, 255, 255, 0.18);
+      --text: #fff7fb;
+      --muted: #e5bfd4;
+      --yes-1: #ff4d8d;
+      --yes-2: #ff7a59;
+      --no-bg: rgba(255, 255, 255, 0.12);
+      --no-border: rgba(255, 255, 255, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 77, 141, 0.28), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(255, 122, 89, 0.22), transparent 45%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      padding: 24px;
+      overflow: hidden;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+      position: relative;
+      z-index: 2;
+    }
+
+    .step {
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .dot {
+      width: 28px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      transition: all 0.35s ease;
+    }
+
+    .dot.active {
+      width: 44px;
+      background: linear-gradient(90deg, var(--yes-1), var(--yes-2));
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      line-height: 1.25;
+      font-weight: 700;
+      margin-bottom: 12px;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.5;
+      margin-bottom: 28px;
+      min-height: 44px;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      min-height: 58px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 14px 32px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-yes {
+      background: linear-gradient(135deg, var(--yes-1), var(--yes-2));
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(255, 77, 141, 0.4);
+    }
+
+    .btn-yes:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 14px 34px rgba(255, 77, 141, 0.55);
+    }
+
+    .btn-no {
+      background: var(--no-bg);
+      color: var(--text);
+      border: 1px solid var(--no-border);
+    }
+
+    .btn-no:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .summary {
+      text-align: left;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 18px;
+      margin-top: 18px;
+      display: grid;
+      gap: 10px;
+      font-size: 0.95rem;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .summary-row span:first-child {
+      color: var(--muted);
+    }
+
+    .status {
+      margin-top: 14px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .restart {
+      margin-top: 18px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 10px 22px;
+      font-size: 0.9rem;
+    }
+
+    .restart:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .fade-out {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="step" id="stepLabel">Question 1 of 2</div>
+    <div class="dots">
+      <div class="dot active" id="dot1"></div>
+      <div class="dot" id="dot2"></div>
+    </div>
+
+    <h1 id="questionText">Jaidaa, do you love Hossam?</h1>
+    <p class="subtitle" id="subtitleText">Choose your honest answer to continue.</p>
+
+    <div class="actions" id="actions">
+      <button class="btn-yes" id="yesBtn" type="button">Yes</button>
+      <button class="btn-no" id="noBtn" type="button">No</button>
+    </div>
+
+    <div id="resultArea"></div>
+  </main>
+
+  <script>
+    const ENDPOINT_URL = "https://formspree.io/f/xrpkarbn";
+
+    const state = {
+      step: 0,
+      answers: []
+    };
+
+    const questions = [
+      {
+        label: "Question 1 of 2",
+        text: "Jaidaa, do you love Hossam?",
+        subtitle: "Step 1 — Pick Yes or No.",
+        key: "Loves Hossam"
+      },
+      {
+        label: "Question 2 of 2",
+        text: "Jaidaa, do you wanna have sex with him?",
+        subtitle: "Step 2 — Pick Yes or No.",
+        key: "Wants to have sex with Hossam"
+      }
+    ];
+
+    const stepLabel = document.getElementById("stepLabel");
+    const dot1 = document.getElementById("dot1");
+    const dot2 = document.getElementById("dot2");
+    const questionText = document.getElementById("questionText");
+    const subtitleText = document.getElementById("subtitleText");
+    const actions = document.getElementById("actions");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const resultArea = document.getElementById("resultArea");
+
+    async function sendAnswers(payload) {
+      try {
+        const res = await fetch(ENDPOINT_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+        return { ok: res.ok, reason: res.ok ? "Sent." : `HTTP ${res.status}` };
+      } catch (err) {
+        return { ok: false, reason: "Network error sending response." };
+      }
+    }
+
+    function renderQuestion() {
+      const current = questions[state.step];
+      questionText.classList.add("fade-out");
+
+      setTimeout(() => {
+        stepLabel.textContent = current.label;
+        questionText.textContent = current.text;
+        subtitleText.textContent = current.subtitle;
+        dot1.classList.toggle("active", state.step >= 0);
+        dot2.classList.toggle("active", state.step >= 1);
+        actions.style.display = "flex";
+        resultArea.innerHTML = "";
+        questionText.classList.remove("fade-out");
+      }, 180);
+    }
+
+    async function showSummary() {
+      stepLabel.textContent = "Completed";
+      dot1.classList.add("active");
+      dot2.classList.add("active");
+      questionText.textContent = "Jaidaa's Choices";
+      subtitleText.textContent = "Sending your answers...";
+      actions.style.display = "none";
+
+      const rows = state.answers
+        .map(
+          (item) => `
+            <div class="summary-row">
+              <span>${item.key}</span>
+              <strong>${item.choice}</strong>
+            </div>
+          `
+        )
+        .join("");
+
+      resultArea.innerHTML = `
+        <div class="summary">${rows}</div>
+        <div class="status" id="sendStatus">Submitting...</div>
+        <button class="restart" type="button" id="restartBtn">Ask Again</button>
+      `;
+
+      document.getElementById("restartBtn").addEventListener("click", () => {
+        state.step = 0;
+        state.answers = [];
+        renderQuestion();
+      });
+
+      const payload = {
+        respondent: "Jaidaa",
+        target: "Hossam",
+        submittedAt: new Date().toISOString(),
+        answers: Object.fromEntries(state.answers.map((a) => [a.key, a.choice]))
+      };
+
+      const result = await sendAnswers(payload);
+      const statusEl = document.getElementById("sendStatus");
+      if (statusEl) {
+        statusEl.textContent = result.ok
+          ? "Answers sent successfully."
+          : `Not sent: ${result.reason}`;
+      }
+      subtitleText.textContent = "Here is what was selected:";
+    }
+
+    function handleChoice(choice) {
+      const current = questions[state.step];
+      state.answers.push({ key: current.key, choice });
+
+      if (state.step + 1 < questions.length) {
+        state.step += 1;
+        renderQuestion();
+      } else {
+        showSummary();
+      }
+    }
+
+    yesBtn.addEventListener("click", () => handleChoice("Yes"));
+    noBtn.addEventListener("click", () => handleChoice("No"));
+  </script>
+</body>
+</html>
