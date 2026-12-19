@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jaidaa & Hossam</title>
+  <title>A Question for You & Hossam</title>
   <style>
     :root {
       --bg-1: #160b1d;
@@ -97,8 +97,38 @@
       min-height: 44px;
     }
 
-    .actions {
+    .name-form {
       display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .name-input {
+      width: 100%;
+      max-width: 300px;
+      padding: 14px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--no-border);
+      background: rgba(0, 0, 0, 0.24);
+      color: var(--text);
+      font-size: 1rem;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .name-input::placeholder {
+      color: rgba(229, 191, 212, 0.55);
+    }
+
+    .name-input:focus {
+      border-color: var(--yes-1);
+      box-shadow: 0 0 0 3px rgba(255, 77, 141, 0.25);
+    }
+
+    .actions {
+      display: none;
       justify-content: center;
       align-items: center;
       gap: 14px;
@@ -188,14 +218,27 @@
 </head>
 <body>
   <main class="card">
-    <div class="step" id="stepLabel">Question 1 of 2</div>
+    <div class="step" id="stepLabel">Welcome</div>
     <div class="dots">
-      <div class="dot active" id="dot1"></div>
+      <div class="dot active" id="dot0"></div>
+      <div class="dot" id="dot1"></div>
       <div class="dot" id="dot2"></div>
     </div>
 
-    <h1 id="questionText">Jaidaa, do you love Hossam?</h1>
-    <p class="subtitle" id="subtitleText">Choose your honest answer to continue.</p>
+    <h1 id="questionText">What's your name?</h1>
+    <p class="subtitle" id="subtitleText">Enter your name to begin.</p>
+
+    <form class="name-form" id="nameForm">
+      <input
+        type="text"
+        id="nameInput"
+        class="name-input"
+        placeholder="Type your name..."
+        required
+        autocomplete="off"
+      />
+      <button class="btn-yes" type="submit">Continue</button>
+    </form>
 
     <div class="actions" id="actions">
       <button class="btn-yes" id="yesBtn" type="button">Yes</button>
@@ -206,33 +249,39 @@
   </main>
 
   <script>
-    const ENDPOINT_URL = "https://formspree.io/f/xrpkarbn";
+    const ENDPOINT_URL = "https://formspree.io/f/xqpbdvnw";
 
     const state = {
+      name: "",
       step: 0,
       answers: []
     };
 
-    const questions = [
-      {
-        label: "Question 1 of 2",
-        text: "Jaidaa, do you love Hossam?",
-        subtitle: "Step 1 — Pick Yes or No.",
-        key: "Loves Hossam"
-      },
-      {
-        label: "Question 2 of 2",
-        text: "Jaidaa, do you wanna have sex with him?",
-        subtitle: "Step 2 — Pick Yes or No.",
-        key: "Wants to have sex with Hossam"
-      }
-    ];
+    function getQuestions(name) {
+      return [
+        {
+          label: "Question 1 of 2",
+          text: `${name}, do you love Hossam?`,
+          subtitle: "Step 1 — Pick Yes or No.",
+          key: "Loves Hossam"
+        },
+        {
+          label: "Question 2 of 2",
+          text: `${name}, do you wanna have sex with him?`,
+          subtitle: "Step 2 — Pick Yes or No.",
+          key: "Wants to have sex with Hossam"
+        }
+      ];
+    }
 
     const stepLabel = document.getElementById("stepLabel");
+    const dot0 = document.getElementById("dot0");
     const dot1 = document.getElementById("dot1");
     const dot2 = document.getElementById("dot2");
     const questionText = document.getElementById("questionText");
     const subtitleText = document.getElementById("subtitleText");
+    const nameForm = document.getElementById("nameForm");
+    const nameInput = document.getElementById("nameInput");
     const actions = document.getElementById("actions");
     const yesBtn = document.getElementById("yesBtn");
     const noBtn = document.getElementById("noBtn");
@@ -254,7 +303,26 @@
       }
     }
 
+    function renderNamePrompt() {
+      questionText.classList.add("fade-out");
+      setTimeout(() => {
+        document.title = "A Question for You & Hossam";
+        stepLabel.textContent = "Welcome";
+        questionText.textContent = "What's your name?";
+        subtitleText.textContent = "Enter your name to begin.";
+        dot0.classList.add("active");
+        dot1.classList.remove("active");
+        dot2.classList.remove("active");
+        nameForm.style.display = "flex";
+        actions.style.display = "none";
+        resultArea.innerHTML = "";
+        nameInput.value = "";
+        questionText.classList.remove("fade-out");
+      }, 180);
+    }
+
     function renderQuestion() {
+      const questions = getQuestions(state.name);
       const current = questions[state.step];
       questionText.classList.add("fade-out");
 
@@ -262,8 +330,10 @@
         stepLabel.textContent = current.label;
         questionText.textContent = current.text;
         subtitleText.textContent = current.subtitle;
+        dot0.classList.add("active");
         dot1.classList.toggle("active", state.step >= 0);
         dot2.classList.toggle("active", state.step >= 1);
+        nameForm.style.display = "none";
         actions.style.display = "flex";
         resultArea.innerHTML = "";
         questionText.classList.remove("fade-out");
@@ -272,9 +342,10 @@
 
     async function showSummary() {
       stepLabel.textContent = "Completed";
+      dot0.classList.add("active");
       dot1.classList.add("active");
       dot2.classList.add("active");
-      questionText.textContent = "Jaidaa's Choices";
+      questionText.textContent = `${state.name}'s Choices`;
       subtitleText.textContent = "Sending your answers...";
       actions.style.display = "none";
 
@@ -292,17 +363,18 @@
       resultArea.innerHTML = `
         <div class="summary">${rows}</div>
         <div class="status" id="sendStatus">Submitting...</div>
-        <button class="restart" type="button" id="restartBtn">Ask Again</button>
+        <button class="restart" type="button" id="restartBtn">Start Over</button>
       `;
 
       document.getElementById("restartBtn").addEventListener("click", () => {
+        state.name = "";
         state.step = 0;
         state.answers = [];
-        renderQuestion();
+        renderNamePrompt();
       });
 
       const payload = {
-        respondent: "Jaidaa",
+        respondent: state.name,
         target: "Hossam",
         submittedAt: new Date().toISOString(),
         answers: Object.fromEntries(state.answers.map((a) => [a.key, a.choice]))
@@ -319,6 +391,7 @@
     }
 
     function handleChoice(choice) {
+      const questions = getQuestions(state.name);
       const current = questions[state.step];
       state.answers.push({ key: current.key, choice });
 
@@ -329,6 +402,15 @@
         showSummary();
       }
     }
+
+    nameForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const enteredName = nameInput.value.trim();
+      if (!enteredName) return;
+      state.name = enteredName;
+      document.title = `${state.name} & Hossam`;
+      renderQuestion();
+    });
 
     yesBtn.addEventListener("click", () => handleChoice("Yes"));
     noBtn.addEventListener("click", () => handleChoice("No"));
